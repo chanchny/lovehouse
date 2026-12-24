@@ -220,8 +220,8 @@ const alerts = () => S.nudges.filter(n => n.to === S.me && !n.read).slice(0, 2).
   `<button class="alert" data-a="inbox"><div class="mini">${icon("bell")}</div><div><b>${esc(n.text)}</b><small>${nick(n.from)}님이 콕! · ${n.at}</small></div></button>`).join("");
 
 /* 시작 화면의 세 명 + 애기들 (머리만 따로 겹쳐 살짝 움직임) */
-const family = () => `<div class="family" data-a="hop"><div class="stage"><img src="characters/family.webp" alt="세 사람과 강아지, 고양이">
-  <img class="head pom" src="characters/pom.webp" alt=""><img class="head cat" src="characters/cat.webp" alt="">
+const family = () => `<div class="family" data-a="hop"><div class="stage"><img src="${IMG.family}" alt="세 사람과 강아지, 고양이">
+  <img class="head pom" src="${IMG.pom}" alt=""><img class="head cat" src="${IMG.cat}" alt="">
   <i class="spark s1">✦</i><i class="spark s2">♥</i><i class="spark s3">✦</i></div></div>`;
 
 /* ---------- 화면 ---------- */
