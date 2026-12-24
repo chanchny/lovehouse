@@ -1,6 +1,6 @@
 // Firebase 연결 (익명 로그인 + Firestore). 아래 설정값은 웹앱에 공개되는 값이며, 접근은 보안 규칙이 막는다.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getAuth, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, getDocFromServer,
   setDoc, deleteDoc, writeBatch, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
@@ -18,6 +18,7 @@ const uid = () => auth.currentUser.uid;
 
 window.Cloud = {
   async signIn() { await auth.authStateReady(); if (!auth.currentUser) await signInAnonymously(auth); },
+  signOut() { return signOut(auth); },
   async roomExists() { return (await getDocFromServer(doc(db, "rooms", "main"))).exists(); },
   async createRoom(key) {   // 방, 비밀번호, 첫 멤버를 한 번에
     const batch = writeBatch(db);

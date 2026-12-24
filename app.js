@@ -268,7 +268,7 @@ const views = {
     <div class="title"><h3>한 일 ${did.length}</h3></div><div class="card">${did.length ? did.map(x => `<div class="row"><div class="mini" style="background:${tone(x.ic)}">${icon(x.ic)}</div><div class="t">${esc(x.name)}<small>${x.done.at} 완료</small></div>${mine ? `<button class="pill gray" data-a="undo" data-id="${x.id}">되돌리기</button>` : ""}</div>`).join("") : '<p class="empty">아직 없어요</p>'}</div>
     <div class="title"><h3>루틴</h3><button data-a="newroutine" data-who="${r}">+ 만들기</button></div>
     <div class="card">${routineRows(routines)}</div>
-    ${mine ? `<button class="cta" data-a="editme" style="background:#fff;color:var(--ink);box-shadow:var(--shadow);font-size:15px">프로필 수정 (사진·닉네임)</button>` : ""}</div>`;
+    ${mine ? `<button class="cta" data-a="editme" style="background:#fff;color:var(--ink);box-shadow:var(--shadow);font-size:15px">프로필 수정 (사진·닉네임)</button><button class="cta" data-a="logout" style="background:#F2F4F6;color:var(--sub);box-shadow:none;font-size:14px;margin-top:10px">로그아웃</button>` : ""}</div>`;
   },
 
   chat: () => {
@@ -532,6 +532,13 @@ const actions = {
   },
   editme() { const p = S.profiles[S.me] || {}; draft = { role: S.me, photo: p.photo || "", nick: p.nick || "" }; editing = true; sheet = null; clearTimeout(toastTimer); document.getElementById("toast").innerHTML = ""; },
   canceledit() { editing = false; },
+  logout(d, el) {
+    if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = "로그아웃하려면 한 번 더"; return "keep"; }
+    ready = false;   // 먼저 끊어야 공유 데이터를 건드리지 않음
+    localStorage.removeItem("lovehouse5");
+    Cloud.signOut().finally(() => location.reload());
+    return "keep";
+  },
   machine(d) { machine = +d.k; },
   lday(d) { lday = d.k; },
   dur(d) { dur = +d.k; },
