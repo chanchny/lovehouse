@@ -78,11 +78,13 @@ function apply(changes) {
   S.routines.sort(byId); S.once.sort(byId); S.custom.sort(byId);
 }
 function refresh() {
-  if (composing || drag?.ghost) { pendingRender = true; return; }   // 한글 입력, 끌기 중에는 미룸
+  // 한글 입력, 끌기, 닉네임·이름 입력 중에는 미룸
+  if (composing || drag?.ghost || ["nick", "cname"].includes(document.activeElement?.id)) { pendingRender = true; return; }
   pendingRender = false; render();
 }
 document.addEventListener("compositionstart", () => composing = true);
 document.addEventListener("compositionend", () => { composing = false; if (pendingRender) setTimeout(refresh); });
+document.addEventListener("focusout", () => { if (pendingRender) setTimeout(refresh, 300); });
 
 /* ---------- 방 만들기 / 들어가기 ---------- */
 let gate = "connecting", busy = false, creating = false;
@@ -342,9 +344,17 @@ const sheets = {
 /* ---------- 그리기 ---------- */
 const app = document.getElementById("app"), layer = document.getElementById("layer");
 function render() {
-  const typing = document.activeElement?.tagName === "INPUT" && { id: document.activeElement.id, at: document.activeElement.selectionStart };
   const inRoom = S.joined && ready, v = !inRoom ? "gate" : !S.me || editing ? "profile" : tab, key = v + (v === "gate" ? gate : "") + (room || "");
   const top = layer.querySelector(".sheet")?.scrollTop || 0;
+  // 아이폰은 입력칸을 새로 만들고 코드로 커서를 넣으면 키보드가 안 뜸: 비밀번호 화면은 안내 글만 바꿈
+  const err = app.querySelector(".err");
+  if (v === "gate" && key === lastView && err) {
+    err.textContent = error;
+    app.querySelector(".cta").textContent = busy ? "확인하는 중…" : gate === "create" ? "방 만들기" : "우리 집 들어가기";
+    return;
+  }
+  const focused = document.activeElement;
+  if (focused?.tagName === "INPUT" && focused.id !== "msg") focused.blur();   // 지워질 입력칸은 키보드를 먼저 닫음
   app.innerHTML = `<div class="${key !== lastView ? "enter" : ""}">${views[v]()}</div>`;
   if (key !== lastView) scrollTo(0, 0);
   lastView = key;
@@ -354,14 +364,20 @@ function render() {
   const btn = (k, ic, label, on, n) => `<button data-a="tab" data-k="${k}" class="${on ? "on" : ""}">${icon(ic)}${label}${n ? `<span class="badge">${n > 99 ? "99+" : n}</span>` : ""}</button>`;
   const composer = tab === "chat" ? `<div class="composer"><div class="quick">${["나 지금 들어가!", "오늘 좀 늦어", "뭐 사갈까?", "고마워 🙏"].map(q => `<button class="chip" data-a="quick" data-k="${q}">${q}</button>`).join("")}</div>
     <div class="bar-in"><input id="msg" maxlength="300" placeholder="메시지 보내기" autocomplete="off" enterkeyhint="send" value="${esc(chatDraft)}"><button data-a="send" aria-label="보내기">↑</button></div></div>` : "";
-  document.getElementById("nav").innerHTML = inApp ? `${composer}<nav>${btn("home", "house", "우리 집", tab === "home" || (tab === "room" && !mineOn))}${btn("room", "me", "내 방", mineOn)}
+  const navBox = document.getElementById("nav");
+  if (!navBox.firstChild) navBox.innerHTML = "<div></div><div></div>";
+  const [compBox, barBox] = navBox.children, msg = document.getElementById("msg");
+  // 채팅 입력칸은 한 번만 만들고 그대로 둠 (새 메시지가 와도 키보드 유지)
+  if (!inApp || !composer) compBox.innerHTML = "";
+  else if (!msg) compBox.innerHTML = composer;
+  else if (msg.value !== chatDraft) msg.value = chatDraft;
+  barBox.innerHTML = inApp ? `<nav>${btn("home", "house", "우리 집", tab === "home" || (tab === "room" && !mineOn))}${btn("room", "me", "내 방", mineOn)}
     <button class="fab" data-a="add" aria-label="할 일 추가">+</button>${btn("laundry", "washer", "빨래", tab === "laundry")}${btn("chat", "chat", "채팅", tab === "chat", unreadChat)}</nav>` : "";
 
   layer.innerHTML = sheet ? `<div class="dim" data-a="close"></div><div class="sheet ${sheet.type !== lastSheet ? "enter-sheet" : ""}">${sheets[sheet.type](sheet)}</div>` : "";
   if (sheet && sheet.type === lastSheet) layer.querySelector(".sheet").scrollTop = top;
   lastSheet = sheet?.type || "";
   just = null;
-  if (typing && typing.id) { const el = document.getElementById(typing.id); if (el) { el.focus(); try { el.setSelectionRange(typing.at, typing.at); } catch {} } }
   if (v === "chat") scrollTo(0, document.body.scrollHeight);
 }
 function sendMsg(text) {
@@ -426,7 +442,7 @@ const actions = {
   close() { sheet = null; },
   inbox() { sheet = { type: "inbox" }; },
   routinelist() { sheet = { type: "routines" }; },
-  send() { sendMsg(chatDraft); chatDraft = ""; setTimeout(() => document.getElementById("msg")?.focus()); },
+  send() { sendMsg(chatDraft); chatDraft = ""; },
   quick(d) { sendMsg(d.k); },
   delmsg(d, el) {
     if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = "삭제하려면 한 번 더"; return "keep"; }
@@ -598,10 +614,13 @@ document.addEventListener("touchend", e => { if (drag?.ghost) e.preventDefault()
 document.addEventListener("touchcancel", () => endDrag(false));
 document.addEventListener("contextmenu", e => { if (e.target.closest(".preset")) e.preventDefault(); });
 
+// 보내기 버튼을 눌러도 입력칸의 커서와 키보드가 유지되게
+document.addEventListener("mousedown", e => { if (e.target.closest('[data-a="send"]')) e.preventDefault(); });
+
 document.addEventListener("input", e => { if (e.target.id === "nick") draft.nick = e.target.value; if (e.target.id === "msg") chatDraft = e.target.value; if (e.target.id === "cname" && sheet) sheet.name = e.target.value; });
 document.addEventListener("keydown", e => {   // 한글 조합 중 Enter는 무시
   if (e.target.id !== "msg" || e.key !== "Enter" || e.isComposing) return;
-  e.preventDefault(); sendMsg(chatDraft); chatDraft = ""; save(); render(); document.getElementById("msg").focus();
+  e.preventDefault(); sendMsg(chatDraft); chatDraft = ""; save(); render();
 });
 document.addEventListener("change", e => {
   if (e.target.id === "rtask") sheet.task = e.target.value;
