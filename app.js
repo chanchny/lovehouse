@@ -230,11 +230,11 @@ const family = () => `<div class="family" data-a="hop"><div class="stage"><img s
 const views = {
   gate: () => {
     const body = gate === "create" ? `<p class="sub">우리 집 방을 만들어요. 비밀번호를 정해주세요</p>
-        <input class="field center" id="pass" type="password" placeholder="비밀번호 (8자 이상)" autocomplete="new-password" style="margin-top:26px">
-        <input class="field center" id="pass2" type="password" placeholder="한 번 더" autocomplete="new-password" style="margin-top:10px">
+        <input class="field center mask" id="pass" type="text" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="비밀번호 (8자 이상)" style="margin-top:26px">
+        <input class="field center mask" id="pass2" type="text" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="한 번 더" style="margin-top:10px">
         <p class="err">${error}</p><button class="cta" data-a="create">방 만들기</button>`
       : gate === "join" ? `<p class="sub">방 비밀번호를 입력해주세요</p>
-        <input class="field center" id="pass" type="password" placeholder="비밀번호" autocomplete="current-password" style="margin-top:30px">
+        <input class="field center mask" id="pass" type="text" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="비밀번호" style="margin-top:30px">
         <p class="err">${error}</p><button class="cta" data-a="join">우리 집 들어가기</button>`
       : gate === "error" ? `<p class="sub">연결하지 못했어요.<br>인터넷을 확인하고 다시 시도해 주세요.</p><button class="cta" data-a="reload">다시 시도</button>`
       : `<p class="sub">우리 집에 연결하는 중…</p>`;

@@ -90,6 +90,7 @@ main{padding:0 0 130px}
 /* 버튼, 입력 */
 .cta{display:block;width:100%;background:var(--main);color:#fff;font-weight:800;font-size:17px;border-radius:18px;padding:17px;margin-top:20px;box-shadow:0 10px 22px rgba(106,43,217,.28)}
 .field{width:100%;border:2px solid transparent;background:#F2F4F6;border-radius:16px;padding:15px;font-size:17px;outline:none;transition:border-color .2s,background .2s}
+.mask:not(:placeholder-shown){-webkit-text-security:disc}
 .field:focus{border-color:var(--main);background:#fff}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{padding:10px 14px;border-radius:13px;background:#F2F4F6;color:var(--sub);font-weight:700;font-size:14px}
